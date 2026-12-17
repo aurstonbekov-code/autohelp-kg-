@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Camera, ClipboardList, Flag, MapPin, Search, Trash2 } from 'lucide-react';
 import { Button, card, cx, EmptyState, field, PageHeader, PriceStepper } from '../components/ui';
@@ -24,15 +24,6 @@ function Form({ id }: { id: ServiceId }) {
   const [sending, setSending] = useState(false);
   const here = pickup ?? PLACES[0];
 
-  useEffect(() => {
-    if (!sending) return;
-    const timer = setTimeout(() => {
-      createOrder({ service: id, pickup: here, destination: id === 'tow' ? PLACES.find((p) => p.id === destId) : undefined, description, photo, price });
-      navigate('/offers');
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [sending]);
-
   const onPhoto = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -46,8 +37,12 @@ function Form({ id }: { id: ServiceId }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     if (price < 100) return setError(true);
     setSending(true);
+    createOrder({ service: id, pickup: here, destination: id === 'tow' ? PLACES.find((p) => p.id === destId) : undefined, description, photo, price })
+      .then(() => navigate('/offers'))
+      .catch(() => setSending(false));
   };
 
   if (order && order.status !== 'completed' && !sending) {
@@ -97,7 +92,7 @@ function Form({ id }: { id: ServiceId }) {
             <Button variant="secondary" className="!absolute bottom-2 right-2" onClick={() => setPhoto(undefined)}><Trash2 className="size-5" />{t('removePhoto')}</Button>
           </div>
         ) : (
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line py-5 font-bold text-muted transition focus-within:border-accent hover:border-accent hover:text-white">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line py-5 font-bold text-muted transition focus-within:border-accent hover:border-accent hover:text-fg">
             <Camera className="size-5" />{t('addPhoto')}
             <input type="file" accept="image/*" className="sr-only" onChange={onPhoto} />
           </label>

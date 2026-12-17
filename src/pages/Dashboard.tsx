@@ -51,15 +51,15 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-xl space-y-3">
-      <PageHeader title={t('dashboard')} to="/" />
-            {user && (
-        <div className={cx(card, 'flex items-center justify-between gap-3 p-4')}>
+      <PageHeader title={t('dashboard')} to="/" back={user?.role !== 'provider'} />
+      {user && (
+        <div className={cx(card, 'space-y-3 p-4')}>
           <div className="min-w-0">
             <p className="truncate font-extrabold">{user.name}</p>
             <p className="truncate text-sm text-muted">{user.car}</p>
           </div>
           {user.services && user.services.length > 0 && (
-            <div className="flex flex-wrap justify-end gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {user.services.map((s) => (
                 <span key={s} className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-bold text-accent">
                   {t(`s_${s}`)}
@@ -101,7 +101,7 @@ export default function Dashboard() {
           {own && (
             <Request title={`${t('yourRequest')} · ${t(`s_${own.service}`)}`} address={`${own.pickup.name}, ${own.pickup.address}`} price={own.price} distance={ME_PROVIDER.distance}
               sent={sentOwn?.price}
-              onSend={(price) => addOffer(own.id, { providerId: 'me', price, eta: ME_PROVIDER.eta, distance: ME_PROVIDER.distance }, `Готов помочь за ${price} сом.`)} />
+              onSend={(price) => addOffer(own.id, { providerId: 'me', price, eta: ME_PROVIDER.eta, distance: ME_PROVIDER.distance }, t('msgDashOffer', { price }))} />
           )}
           {loading ? [0, 1].map((i) => <Skeleton key={i} className="h-40 !rounded-3xl" />) : list.map((r) => (
             <Request key={r.id} title={`${r.client} · ${t(`s_${r.service}`)}`} address={`${PLACES[r.place].name}, ${PLACES[r.place].address}`} price={r.price} distance={r.distance}

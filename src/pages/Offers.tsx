@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Radar, SearchX, Truck } from 'lucide-react';
 import ProviderCard from '../components/ProviderCard';
 import { Button, card, ConfirmButton, cx, EmptyState, PageHeader, Skeleton } from '../components/ui';
-import { PROVIDERS, providerById, serviceById } from '../lib/data';
+import { MIN_PRICE_SHARE, PROVIDERS, providerById, serviceById } from '../lib/data';
 import { useStore } from '../lib/store';
 
 export default function Offers() {
@@ -22,7 +22,7 @@ export default function Offers() {
   if (order.status !== 'searching') return <Navigate to="/tracking" replace />;
 
   const base = serviceById(order.service)!.base;
-  const tooLow = order.price < base * 0.4;
+  const tooLow = order.price < base * MIN_PRICE_SHARE;
   const offers = [...order.offers].sort((a, b) =>
     sort === 'price' ? a.price - b.price : sort === 'eta' ? a.eta - b.eta : providerById(b.providerId)!.rating - providerById(a.providerId)!.rating);
   const waiting = !tooLow && PROVIDERS.some((p) => !order.offers.some((o) => o.providerId === p.id));
@@ -36,9 +36,9 @@ export default function Offers() {
           <Radar className="size-7 text-accent" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-extrabold">{t(`s_${order.service}`)}{order.urgent && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 text-xs">{t('urgent')}</span>}</h2>
+          <h2 className="font-extrabold">{t(`s_${order.service}`)}{order.urgent && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 text-xs text-white">{t('urgent')}</span>}</h2>
           <p className="truncate text-sm text-muted">{order.pickup.name}, {order.pickup.address}</p>
-          <p className="text-sm text-muted">{t('yourPrice')}: <b className="text-white">{money(order.price)}</b></p>
+          <p className="text-sm text-muted">{t('yourPrice')}: <b className="text-fg">{money(order.price)}</b></p>
         </div>
       </div>
 

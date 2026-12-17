@@ -1,11 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronRight, ClipboardList, Globe, Heart, LayoutDashboard, LogOut, Settings as Cog, Star, Trash2 } from 'lucide-react';
-import { MessageCircle } from 'lucide-react';
+import { Bell, ChevronRight, ClipboardList, Globe, Heart, LayoutDashboard, LogOut, Palette, Settings as Cog, Star } from 'lucide-react';
 import { Avatar, Button, card, ConfirmButton, cx, EmptyState, field, IconButton, PageHeader, Rating } from '../components/ui';
 import { providerById, serviceById } from '../lib/data';
 import { useStore } from '../lib/store';
-import type { Lang } from '../i18n';
+import type { Key, Lang } from '../i18n';
+import type { Theme } from '../lib/store';
 
 const Wrap = ({ children }: { children: ReactNode }) => <div className="mx-auto max-w-xl space-y-3">{children}</div>;
 
@@ -19,9 +19,12 @@ export function Profile() {
     { label: t('spent'), value: money(done.reduce((sum, o) => sum + (o.agreed ?? 0), 0)) },
     { label: t('favorites'), value: favorites.length },
   ];
+  const isProvider = user!.role === 'provider';
   const links = [
-    { to: '/history', icon: ClipboardList, label: t('history') },
-    { to: '/favorites', icon: Heart, label: t('favorites') },
+    ...(isProvider ? [] : [
+      { to: '/history', icon: ClipboardList, label: t('history') },
+      { to: '/favorites', icon: Heart, label: t('favorites') },
+    ]),
     { to: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
     { to: '/settings', icon: Cog, label: t('settings') },
   ];
@@ -40,9 +43,11 @@ export function Profile() {
         <div className="grid size-16 shrink-0 place-items-center rounded-full bg-accent text-2xl font-extrabold text-ink">{user!.name[0]?.toUpperCase()}</div>
         <div className="min-w-0"><h2 className="truncate text-xl font-extrabold">{user!.name}</h2><p className="text-muted">{user!.phone}</p></div>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        {stats.map((s) => <div key={s.label} className={cx(card, 'p-3 text-center')}><div className="font-extrabold tabular-nums">{s.value}</div><div className="text-xs text-muted">{s.label}</div></div>)}
-      </div>
+      {!isProvider && (
+        <div className="grid grid-cols-3 gap-2">
+          {stats.map((s) => <div key={s.label} className={cx(card, 'p-3 text-center')}><div className="font-extrabold tabular-nums">{s.value}</div><div className="text-xs text-muted">{s.label}</div></div>)}
+        </div>
+      )}
       <form onSubmit={save} className={cx(card, 'space-y-3 p-4')}>
         <label className="block text-sm font-bold text-muted">{t('name')}<input className={cx(field, 'mt-1')} value={form.name} onChange={(e) => edit({ name: e.target.value })} /></label>
         <label className="block text-sm font-bold text-muted">{t('myCar')}<input className={cx(field, 'mt-1')} value={form.car} onChange={(e) => edit({ car: e.target.value })} /></label>
@@ -53,11 +58,6 @@ export function Profile() {
           <Link key={to} to={to} className="flex items-center gap-3 py-4 font-bold"><Icon className="size-5 text-accent" />{label}<ChevronRight className="ml-auto size-5 text-muted" /></Link>
         ))}
       </nav>
-      <a href="https://t.me/RoadHelpSupport_bot" target="_blank" rel="noreferrer" className={cx(card, 'flex items-center gap-3 p-4 font-bold transition hover:border-accent/50')}>
-        <MessageCircle className="size-5 text-accent" />
-        <span>{t('support')}</span>
-        <ChevronRight className="ml-auto size-5 text-muted" />
-      </a>
       <Button variant="danger" className="w-full" onClick={logout}><LogOut className="size-5" />{t('logout')}</Button>
     </Wrap>
   );
@@ -133,8 +133,9 @@ export function Favorites() {
 }
 
 export function Settings() {
-  const { t, lang, setLang, notifications, setNotifications, history, setHistory, logout } = useStore();
+  const { t, lang, setLang, theme, setTheme, notifications, setNotifications, history, setHistory, logout } = useStore();
   const languages: [Lang, string][] = [['ru', 'Русский'], ['ky', 'Кыргызча'], ['en', 'English']];
+  const themes: [Theme, Key][] = [['system', 'themeSystem'], ['dark', 'themeDark'], ['light', 'themeLight']];
   return (
     <Wrap>
       <PageHeader title={t('settings')} to="/profile" />
@@ -142,6 +143,12 @@ export function Settings() {
         <h2 className="mb-3 flex items-center gap-2 font-extrabold"><Globe className="size-5 text-accent" />{t('language')}</h2>
         <div className="grid grid-cols-3 gap-2">
           {languages.map(([code, label]) => <Button key={code} variant={lang === code ? 'primary' : 'secondary'} aria-pressed={lang === code} className="!px-2 text-sm" onClick={() => setLang(code)}>{label}</Button>)}
+        </div>
+      </div>
+      <div className={cx(card, 'p-4')}>
+        <h2 className="mb-3 flex items-center gap-2 font-extrabold"><Palette className="size-5 text-accent" />{t('theme')}</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {themes.map(([code, key]) => <Button key={code} variant={theme === code ? 'primary' : 'secondary'} aria-pressed={theme === code} className="!px-2 text-sm" onClick={() => setTheme(code)}>{t(key)}</Button>)}
         </div>
       </div>
       <button type="button" role="switch" aria-checked={notifications} onClick={() => setNotifications(!notifications)} className={cx(card, 'flex w-full items-center gap-3 p-4 text-left font-bold')}>

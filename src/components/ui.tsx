@@ -6,16 +6,16 @@ import type { Provider } from '../lib/types';
 
 export const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
-export const card = 'rounded-3xl bg-card border border-white/5 shadow-lg shadow-black/25';
-export const field = 'w-full rounded-2xl bg-raised border border-line px-4 py-3 text-white placeholder:text-muted/70 outline-none focus:border-accent transition-colors';
+export const card = 'rounded-3xl bg-card border border-fg/5 shadow-lg shadow-black/25';
+export const field = 'w-full rounded-2xl bg-raised border border-line px-4 py-3 text-fg placeholder:text-muted/70 outline-none focus:border-accent transition-colors';
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; loading?: boolean };
 
 export function Button({ variant = 'primary', loading, className, children, disabled, type = 'button', ...rest }: BtnProps) {
   const variants = {
     primary: 'bg-accent text-ink hover:brightness-110',
-    secondary: 'bg-raised text-white border border-line hover:border-muted/50',
-    ghost: 'text-muted hover:text-white',
+    secondary: 'bg-raised text-fg border border-line hover:border-muted/50',
+    ghost: 'text-muted hover:text-fg',
     danger: 'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
   };
   return (
@@ -36,12 +36,12 @@ export function IconButton({ label, className, children, ...rest }: ButtonHTMLAt
   );
 }
 
-export function PageHeader({ title, right, to }: { title: string; right?: ReactNode; to?: string }) {
+export function PageHeader({ title, right, to, back = true }: { title: string; right?: ReactNode; to?: string; back?: boolean }) {
   const navigate = useNavigate();
   const { t } = useStore();
   return (
     <header className="mb-5 flex items-center gap-3">
-      <IconButton label={t('back')} onClick={() => (to ? navigate(to) : navigate(-1))}><ArrowLeft className="size-5" /></IconButton>
+      {back && <IconButton label={t('back')} onClick={() => (to ? navigate(to) : navigate(-1))}><ArrowLeft className="size-5" /></IconButton>}
       <h1 className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight">{title}</h1>
       {right}
     </header>

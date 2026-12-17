@@ -21,10 +21,21 @@ export default function App() {
 }
 
 function Screens() {
-  const { user, lang } = useStore();
+  const { user, lang, theme } = useStore();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: light)');
+    const apply = () => {
+      const light = theme === 'light' || (theme === 'system' && query.matches);
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f4f5f7' : '#101114');
+    };
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, [theme]);
 
   if (!user) {
     return (
@@ -32,6 +43,18 @@ function Screens() {
         <Route path="/login" element={<Auth />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+    );
+  }
+  if (user.role === 'provider') {
+    return (
+      <Layout>
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Layout>
     );
   }
   return (
